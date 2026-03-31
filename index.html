@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nosso Joguinho 💖</title>
+
+<style>
+  body {margin:0;font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#ffdde1,#ee9ca7);display:flex;align-items:center;justify-content:center;height:100vh;}
+  .container {background:white;padding:30px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.2);text-align:center;width:360px;}
+  h1 {color:#ff4d6d;}
+  p {font-size:14px;color:#666;}
+  button {background:#ff4d6d;color:white;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;margin:5px;}
+  .postit {
+  background:#fff9a6;
+  margin-top:20px;
+  padding:20px;
+  border-radius:10px;
+  min-height:180px; /* mais espaço vertical */
+  max-height:220px; /* evita crescer infinito */
+  overflow-y:auto; /* scroll se passar */
+  display:block; /* remove flex pra não travar layout */
+  font-size:15px; /* levemente menor */
+  line-height:1.4; /* melhora leitura */
+  word-wrap:break-word;
+  white-space:pre-wrap; /* quebra linhas corretamente */
+  box-shadow:5px 5px 15px rgba(0,0,0,0.2);
+  text-align:center;
+}
+  textarea {width:100%;margin-top:10px;border-radius:10px;border:1px solid #ccc;padding:10px;}
+  .nivel {margin-top:10px;font-weight:bold;color:#ff4d6d;}
+  .turno {font-size:13px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Nosso Joguinho 💖</h1>
+  <p>Hoje é sobre a gente 😏</p>
+
+  <div class="nivel" id="nivel"></div>
+  <div class="turno" id="turno"></div>
+
+  <button onclick="setModo('leve')">Leve 😊</button>
+  <button onclick="setModo('profundo')">Profundo 🧠</button>
+  <button onclick="setModo('ousado')">Ousado 😈</button>
+
+  <br>
+  <button onclick="novaPergunta()">Nova Pergunta 🎲</button>
+  <button onclick="desafio()">Desafio 🔥</button>
+
+  <div class="postit" id="postit">Começa aqui 💌</div>
+
+  <textarea id="resposta" placeholder="(Opcional) escreve aqui..."></textarea>
+  <button onclick="salvarResposta()">Responder 💖</button>
+</div>
+
+<script>
+let modo='leve';
+let turno=0;
+let pontos=0;
+
+let usadas={leve:[],profundo:[],ousado:[],desafiosLeve:[],desafiosProfundo:[],desafiosOusado:[]};
+
+const perguntas={
+leve:[
+"Qual sua comida preferida?","Qual sobremesa você não consegue resistir?","Você gosta mais de doce ou salgado?","Qual fruta você ama mais?","Qual comida te lembra infância?","Você prefere pizza ou hambúrguer?","Qual bebida você toma todo dia se pudesse?","Chá ou café?","Qual sorvete é seu favorito?","Qual comida você nunca comeria?","Qual sua música favorita?","Qual cantor ou banda você escuta sem vergonha?","Qual filme você pode assistir mil vezes sem enjoar?","Você prefere filme de comédia ou suspense?","Qual série você ama?","Qual filme te faz chorar toda vez?","Quem é seu artista favorito no momento?","Música ou podcast: o que não falta no seu dia?","Qual foi o último filme que você assistiu?","Você gosta mais de desenhos ou filmes de ação?","Você prefere ler ou assistir TV?","Qual seu jogo favorito?","Você prefere praia ou piscina?","Qual atividade te deixa feliz instantaneamente?","Você gosta mais de passear ou ficar em casa?","Qual foi a última coisa que você aprendeu por diversão?","Prefere frio ou calor?","Você gosta de pintar, desenhar ou fazer artesanato?","Prefere cachorro ou gato?","Qual parque ou lugar você mais gosta de ir?","Você prefere sorvete de chocolate ou baunilha?","Prefere filme ou série?","Gosta mais de verão ou inverno?","Prefere doce de leite ou chocolate?","Você gosta de acordar cedo ou dormir até tarde?","Prefere caminhar ou correr?","Prefere dia chuvoso ou ensolarado?","Você gosta de acordar com música ou silêncio?","Prefere tomar banho quente ou frio?","Você prefere pijama ou roupas confortáveis fora de casa?","Qual emoji você mais usa?","Prefere assistir desenhos ou filmes antigos?","Você tem mania engraçada?","Qual é sua palavra favorita?","Prefere doce de chocolate ou de frutas?","Qual superpoder você gostaria de ter?","Você gosta mais de filmes de comédia ou aventura?","Prefere bolo ou torta?","Qual seria seu animal de estimação ideal?","Prefere assistir o pôr do sol ou o nascer do sol?"
+],
+profundo:["O que te faz feliz de verdade?","O que te traz paz no dia a dia?","Quando você se sente mais leve?","O que faz seu coração se acalmar?","O que te faz sorrir sem esforço?","O que te faz se sentir segura?","Quando você se sente mais confiante?","O que te dá energia nos dias difíceis?","O que te faz se sentir valorizada?","O que te faz se sentir em casa?","Qual momento nosso você nunca esquece?","O que você mais gosta na gente?","O que te faz se sentir amada por mim?","Qual pequena atitude minha te deixa feliz?","O que você mais admira em mim?","Qual foi um momento simples nosso que te marcou?","O que você acha que faz nosso relacionamento dar certo?","O que você gosta de fazer comigo?","O que te faz sentir mais próxima de mim?","O que você acha especial na nossa história?","Como seria um dia perfeito pra você?","O que você mais quer viver no futuro?","Qual sonho você ainda quer realizar?","O que te empolga quando pensa no futuro?","Onde você gostaria de viajar comigo?","Que tipo de vida você imagina pra gente?","O que você quer conquistar nos próximos anos?","Qual experiência você quer muito viver?","O que te inspira a continuar crescendo?","O que você gostaria de aprender um dia?","O que poucas pessoas entendem sobre você?","O que você aprendeu com momentos difíceis?","O que te ajuda quando você está triste?","O que te faz se sentir orgulhosa de si mesma?","O que você valoriza mais nas pessoas?","O que você acha que te define hoje?","O que você mudou em si que te fez bem?","O que você gostaria de melhorar em você (de forma leve)?","O que te faz crescer como pessoa?","O que você mais gosta na sua personalidade?","Qual lembrança te deixa feliz só de lembrar?","Um momento simples que você ama?","Qual foi um dia muito especial pra você?","O que você gostava de fazer quando era mais nova?","Qual memória te traz conforto?","Um momento que te fez sentir muito amada?","Uma lembrança que te faz rir?","Um momento que te fez mais forte?","O que você guarda com carinho da sua infância?","Qual memória você gostaria de reviver?"],
+ousado:["Como você gosta de ser tocado(a)?","Qual parte do corpo você mais gosta que seja beijada?","Prefere beijos suaves ou mais intensos?","O que te excita sem ser sexo?","Qual tipo de abraço você mais gosta de receber?","Prefere carícias lentas ou rápidas?","Qual toque faz você se arrepiar?","Prefere mãos ou boca para carinho?","Qual tipo de massagem te relaxa mais?","Qual parte do corpo você gosta que seja acariciada primeiro?","Prefere beijo longo ou rápido?","Prefere beijo na boca ou no pescoço?","Qual beijo mais faz você se sentir conectado(a)?","Gosta de beijo com língua ou beijo macio?","Qual parte do parceiro(a) você gosta de beijar mais?","Prefere beijo à luz ou no escuro?","Gosta de beijo surpresa ou combinado?","Qual beijo te deixa sem fôlego?","Prefere beijo intenso ou delicado?","Qual beijo que já demos você lembra com mais carinho?","Tem alguma fantasia que nunca contou?","Gosta de explorar lugares diferentes para se tocar?","Qual cenário te excita mais?","Prefere clima de surpresa ou planejar momentos íntimos?","Gosta de carícias discretas em público ou intensas em privado?","Tem algo que quer experimentar juntos?","Qual roupa do parceiro(a) te deixa mais excitado(a)?","Gosta de provocar ou ser provocado(a)?","Qual situação te deixa ansioso(a) para estar juntos?","Gosta de trocar mensagens ousadas?","O que mais te faz sentir próximo(a) do parceiro(a)?","Gosta quando sussurro palavras no seu ouvido?","Qual momento do dia te deixa mais sensível ao toque?","Prefere toque suave ou firme?","Qual elogio do parceiro(a) mais te excita?","Gosta de ser surpreendido(a) com carinho?","Prefere intimidade lenta ou rápida?","Qual parte do corpo você gosta que exploremos mais?","Gosta de abraços inesperados?","O que te faz se sentir desejado(a)?","Qual roupa do parceiro(a) te deixa mais atraído(a)?","Prefere que o outro(a) seja ousado(a) ou romântico(a) primeiro?","Gosta de toque leve ou firme na cintura?","Qual gesto do parceiro(a) mais te faz suspirar?","Gosta de beijo na orelha?","Prefere tomar iniciativa ou esperar que o outro(a) inicie?","Qual toque do parceiro(a) te faz arrepiar mais rápido?","Gosta de sentir mãos explorando lentamente?","Qual carícia faz você perder o controle?"]
+};
+
+const desafiosLeve=[
+"Fazer uma dança improvisada por 30 segundos.","Imitar o outro(a) por 1 minuto.","Fazer caretas até o outro rir.","Contar uma história inventada de forma dramática.","Tentar equilibrar algo na cabeça por 30 segundos.","Fingir que é um super-herói salvando o outro(a).","Trocar roupas ou acessórios engraçados por 1 minuto.","Fazer 10 polichinelos juntos.","Cantar uma música inventada sobre o outro(a).","Fazer um mini desfile de moda com objetos da casa.","Inventar um apelido engraçado para o outro(a).","Fazer uma pose engraçada e segurá-la por 10 segundos.","Improvisar um comercial sobre o outro(a).","Criar uma coreografia de 15 segundos juntos.","Fingir que está em um filme de terror e reagir dramaticamente.","Imitar a risada do outro(a).","Fazer 5 pulos sincronizados.","Contar uma memória engraçada do passado sem rir.","Fingir que é uma celebridade sendo entrevistada.","Inventar uma piada boba sobre o outro(a).","Fazer expressão de choque exagerada.","Falar algo sem abrir a boca (mímica).","Mostrar seu melhor sorriso bobo.","Fazer pose de modelo e tirar foto imaginária.","Fingir que está em um comercial de perfume ou shampoo.","Improvisar uma cena de filme romântico engraçada.","Fazer barulhos engraçados por 10 segundos.","Criar uma mini competição de caretas.","Fingir ser um animal escolhido pelo outro(a).","Imitar uma situação de desenho animado.","Inventar um slogan divertido sobre o outro(a).","Dançar sem música por 30 segundos.","Segurar uma pose engraçada por 20 segundos.","Improvisar uma história de aventura com objetos da casa.","Fazer uma dramatização de uma situação cotidiana.","Cantar uma música famosa com palavras trocadas.","Fingir ser um personagem de videogame.","Mostrar sua expressão mais dramática possível.","Fazer um mini duelo de dancinhas.","Tentar andar de costas sem cair.","Criar um sotaque engraçado e falar algo.","Imitar vozes de desenho animado.","Inventar um nome engraçado para um objeto da casa.","Contar uma verdade boba sobre si mesmo(a).","Improvisar um comercial bobo de comida.","Fingir que está em uma cena de novela.","Criar uma mini apresentação de talentos (1 minuto).","Imitar alguém famoso escolhido pelo outro(a).","Fazer poses de yoga engraçadas juntos.","Inventar uma dança para o som imaginário de um objeto da casa."
+];
+
+const desafiosProfundo=[
+"Escrevam juntos uma lista de 10 coisas que amam um no outro e leiam em voz alta.","Façam um abraço silencioso de 2 minutos, sem falar nada.","Cada um escreve um medo secreto e compartilha.","Criem juntos um mapa dos sonhos.","Olhar nos olhos por 1 minuto.","Contem juntos uma memória de infância e expliquem.","Façam massagem de 3 minutos nas costas.","Escrevam uma carta de gratidão e leiam.","Escolham um objeto e contem uma história simbólica.","Façam lista de coisas que querem aprender.","Cada um fala três valores importantes.","Façam respiração sincronizada por 2 minutos.","Criem uma playlist emocional.","Contem um segredo de infância.","Jogo de 'o que você faria se...'.","Carta para o eu do futuro.","Escolher uma qualidade do outro para desenvolver.","Desenho que represente a relação.","Experiência que mudou sua vida.","Mini ritual de gratidão.","Momento desafiador superado.","Toque consciente nos braços e mãos.","Lista de sonhos para o mês.","Lembrança que faz sorrir.","Troca de perspectiva.","Criar símbolo do relacionamento.","Mini meditação juntos.","Algo que tem medo de perder.","Plano de aventura de um dia.","Algo que deseja melhorar em si.","Criar uma caixa de memórias.","Momento de maior conexão.","Lista de valores do relacionamento.","Hábito positivo para incentivar.","Atividade de silêncio consciente.","Música que representa o momento.","Experiência que mudou visão do amor.","Toque positivo com elogio.","Metas pessoais compartilhadas.","Diário de gratidão.","Momento de coragem.","Momento de vulnerabilidade.","Mini história da relação.","Memória emocional detalhada.","Qualidade mais admirada.","Roteiro de futuro ideal.","Algo que sente falta.","Toque consciente prolongado.","Escrever frase/poema.","Silêncio de mãos dadas por 5 minutos."
+];
+
+const desafiosOusado=[
+"Tire uma peça de roupa do parceiro usando só uma mão.","Regra: o parceiro não pode te tocar por 1 minuto.","Olhos fechados enquanto você conduz o toque.","Sussurre algo que quer que aconteça.","Dê comandos suaves por 1 minuto.","Faça o parceiro pedir um beijo.","Provoque por 1 minuto sem beijar.","Controle a distância entre vocês.","Guie a mão do parceiro pelo seu corpo.","Mini strip tease (30-60s).","Segure os pulsos e conduza o momento.","Diga três desejos olhando nos olhos.","Parceiro imóvel enquanto você provoca.","Encoste no pescoço criando tensão.","Aproxime e afaste lentamente.","Beijo e pausa de 10 segundos.","Puxe pela roupa e conduza.","Dedique 1 minuto a uma parte do corpo.","Parceiro sentado, você controla.","Ordens suaves com controle.","Toques lentos com contato visual.","Parceiro fala o que quer sem agir.","Segure a cintura com firmeza.","Sussurre algo intenso.","Corpo colado por 20 segundos.","Faça esperar sua decisão.","Toques crescendo lentamente.","Diga 'não se mexe'.","Provoque e pare no auge.","Faça o parceiro te seguir.","Só você inicia contato por 1 minuto.","Olhos fechados e surpresa de toque.","Encoste por trás e segure.","Beijo mudando ritmo.","Faça implorar levemente.","Tire peça sua lentamente.","Controle respiração juntos.","Elogio direto e próximo.","Provoque com pausas.","Segure o rosto e conduza.","Regra de obediência leve.","Corpos sem espaço por 30s.","Parceiro em silêncio enquanto você conduz.","Dê comando e observe reação.","Alterne intensidade e pausa.","Parceiro parado por 1 minuto.","Respiração próxima sem toque.","Beijo interrompido.","Diga o que quer que aconteça.","Desafio livre criado na hora."
+];
+
+function setModo(n){modo=n;}
+
+function atualizarTurno(){document.getElementById("turno").innerText=["Sua vez 😏","Vez dela 😈"][turno%2];}
+
+function pegarAleatorio(lista, usadasLista, tipo){
+ if(usadasLista.length===lista.length){usadas[tipo]=[];usadasLista=[];}
+ let disp=lista.filter(x=>!usadasLista.includes(x));
+ let esc=disp[Math.floor(Math.random()*disp.length)];
+ usadas[tipo].push(esc);
+ return esc;
+}
+
+function novaPergunta(){
+ let p=pegarAleatorio(perguntas[modo],usadas[modo],modo);
+ document.getElementById("postit").innerText=p;
+ turno++;atualizarTurno();
+}
+
+function desafio(){
+ let lista=modo==='leve'?desafiosLeve:modo==='profundo'?desafiosProfundo:desafiosOusado;
+ let tipo=modo==='leve'?'desafiosLeve':modo==='profundo'?'desafiosProfundo':'desafiosOusado';
+ let d=pegarAleatorio(lista,usadas[tipo],tipo);
+ document.getElementById("postit").innerText="🔥 "+d;
+}
+
+function salvarResposta(){
+ let t=document.getElementById("resposta").value;
+ if(!t.trim()){alert("Responde em voz alta 😏");return;}
+ pontos++;document.getElementById("resposta").value="";
+ if(pontos%5===0){alert("💖 Recompensa desbloqueada");}
+}
+
+function atualizarNivel(){document.getElementById("nivel").innerText="Nível "+(Math.floor(pontos/5)+1)+" 💖";}
+setInterval(atualizarNivel,1000);
+atualizarTurno();
+</script>
+
+</body>
+</html>
